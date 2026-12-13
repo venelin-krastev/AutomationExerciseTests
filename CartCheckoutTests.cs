@@ -65,6 +65,36 @@ public class CartCheckoutTests
     }
 
     [Test]
+    public void AddTwoProducts_CartShowsBothItems()
+    {
+        var productPage = new ProductPage(driver!);
+        productPage.NavigateTo(1);
+        productPage.AddToCart();
+        productPage.NavigateTo(2);
+        var cartPage = productPage.AddToCartAndViewCart();
+
+        Assert.That(cartPage.GetCartItemCount(), Is.EqualTo(2),
+            "Cart should contain exactly two items after adding two different products");
+    }
+
+    [Test]
+    public void GuestUser_ProceedToCheckout_RedirectsToLogin()
+    {
+        driver!.Quit();
+        driver = DriverFactory.Create();
+
+        var cartPage = new CartPage(driver);
+        var productPage = new ProductPage(driver);
+        productPage.NavigateTo(1);
+        productPage.AddToCartAndViewCart();
+
+        var loginPage = cartPage.ProceedToCheckoutAsGuest();
+
+        Assert.That(driver.Url, Does.Contain("/login"),
+            "Guest user attempting checkout should be redirected to the login page");
+    }
+
+    [Test]
     public void PlaceOrder_WithValidPaymentDetails_ShowsOrderConfirmation()
     {
         var productPage = new ProductPage(driver!);
