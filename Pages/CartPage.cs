@@ -9,6 +9,7 @@ public class CartPage
     private readonly WebDriverWait wait;
 
     private static readonly By CartRows = By.CssSelector("#cart_info_table tbody tr");
+    private static readonly By RemoveButtons = By.CssSelector(".cart_quantity_delete");
     // Site removed data-qa attribute; current selector is the .check_out CSS class.
     private static readonly By ProceedToCheckoutButton = By.CssSelector("a.check_out");
     private static readonly By LoginToCheckoutLink = By.CssSelector(".modal-body a[href='/login']");
@@ -26,6 +27,15 @@ public class CartPage
         wait.Until(d => d.FindElements(CartRows)).Count;
 
     public bool IsEmpty() => GetCartItemCount() == 0;
+
+    public void RemoveFirstItem()
+    {
+        var btn = wait.Until(d => d.FindElement(RemoveButtons));
+        ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", btn);
+        // Brief poll until the row count drops — the delete is async (fade-out).
+        wait.Until(d => d.FindElements(RemoveButtons).Count == 0 ||
+                        !d.FindElements(RemoveButtons)[0].Displayed);
+    }
 
     public CheckoutPage ProceedToCheckout()
     {

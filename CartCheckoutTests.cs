@@ -95,6 +95,19 @@ public class CartCheckoutTests
     }
 
     [Test]
+    public void RemoveProduct_CartBecomesEmpty()
+    {
+        var productPage = new ProductPage(driver!);
+        productPage.NavigateTo(1);
+        var cartPage = productPage.AddToCartAndViewCart();
+
+        cartPage.RemoveFirstItem();
+
+        Assert.That(cartPage.IsEmpty(), Is.True,
+            "Removing the only item in the cart should leave the cart empty");
+    }
+
+    [Test]
     public void PlaceOrder_WithValidPaymentDetails_ShowsOrderConfirmation()
     {
         var productPage = new ProductPage(driver!);
